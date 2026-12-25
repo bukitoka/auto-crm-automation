@@ -12,7 +12,6 @@
       "position": [0, 0],
       "webhookId": "b1f0a1e0-0004-4a00-9000-0000000000a1",
       "parameters": {
-        "path": "auto-crm/contact-us",
         "formTitle": "Contact us",
         "formDescription": "Leave your details and we will get back to you.",
         "formFields": {
@@ -27,6 +26,7 @@
         },
         "responseMode": "onReceived",
         "options": {
+          "path": "auto-crm/contact-us",
           "respondWithOptions": {
             "values": { "formSubmittedText": "Thanks! We'll be in touch soon." }
           }

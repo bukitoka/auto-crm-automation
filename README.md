@@ -27,6 +27,41 @@ server and restarts n8n. Create `~/apps/auto-crm-automation/.env` from `.env.pro
 first. n8n listens on the server's loopback only; open it with
 `ssh -L 5678:127.0.0.1:5678 user@server` and visit http://localhost:5678.
 
+## Upgrading from n8n 2.x to 3.x
+
+n8n 3 migrates the database on first start, and 2.x should not be run on the migrated data. A push
+to `main` deploys automatically, so take the backup **before** merging the new image tag.
+
+On the server, in `~/apps/auto-crm-automation`:
+
+1. In the editor, open Settings > Migration Report and resolve anything it lists.
+2. Stop n8n and back up its data volume:
+
+```bash
+docker compose -f docker-compose.prod.yml stop
+docker run --rm --user root -v auto-crm-automation_n8n_data:/d:ro -v "$PWD:/b" \
+  --entrypoint tar docker.n8n.io/n8nio/n8n:2.42.7 czf /b/n8n-before-3.tgz -C /d .
+```
+
+Keep `n8n-before-3.tgz` and `.env` (it holds `N8N_ENCRYPTION_KEY`) somewhere safe, then merge.
+
+To roll back, revert the upgrade commit so the compose file names 2.42.7 again, copy it to the
+server, and restore the volume. This discards anything n8n saved after the backup:
+
+```bash
+docker compose -f docker-compose.prod.yml down
+docker run --rm --user root -v auto-crm-automation_n8n_data:/d -v "$PWD:/b:ro" \
+  --entrypoint sh docker.n8n.io/n8nio/n8n:2.42.7 \
+  -c 'find /d -mindepth 1 -delete && tar xzf /b/n8n-before-3.tgz -C /d'
+docker compose -f docker-compose.prod.yml up -d
+```
+
+## CRM routing and delivery history
+
+The super admin can configure lead routing and first-response targets under **Automations**.
+Use **Delivery history** to see failures and retry manually. Retries reuse the
+`X-AutoCRM-Delivery` identifier. Run `make help` for local n8n commands.
+
 ## The workflows
 
 | Workflow | When | What it does |
