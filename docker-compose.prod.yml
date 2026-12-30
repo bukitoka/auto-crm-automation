@@ -4,7 +4,7 @@
 # http://auto-crm-n8n:5678. Open the editor through an SSH tunnel.
 services:
   n8n:
-    image: docker.n8n.io/n8nio/n8n:3.7.6
+    image: docker.n8n.io/n8nio/n8n:3.7.7
     container_name: auto-crm-n8n
     restart: unless-stopped
     ports:
